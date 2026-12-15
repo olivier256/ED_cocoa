@@ -403,7 +403,8 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
 
 /*
  * Police de la taille sizeIdx, puis toute la geometrie, en cases de
- * caractere : le cadre (une case autour du texte), 80 colonnes de texte,
+ * caractere : 80 colonnes en tout, soit le cadre (une case de chaque
+ * cote) et 78 colonnes de texte, coupees a 77,
  * rows rangees, la barre d'etat dessous. La fenetre ne s'elargit pas a
  * la main ; en hauteur elle avance d'une rangee a la fois.
  */
@@ -421,7 +422,7 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
 
     text.textContainerInset = NSZeroSize;   /* le texte touche le cadre, comme sous DOS */
     text.cellW = cellW;
-    container.size = NSMakeSize(ED_COLS * cellW, CGFLOAT_MAX);
+    container.size = NSMakeSize(ED_WRAP * cellW, CGFLOAT_MAX);   /* coupure a 77 */
     vw = ED_COLS * cellW;
     text.minSize = NSMakeSize(vw, 0);
     text.maxSize = NSMakeSize(vw, CGFLOAT_MAX);

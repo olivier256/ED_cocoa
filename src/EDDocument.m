@@ -126,8 +126,8 @@ static NSString *decode(NSData *d, NSUInteger *off)
 }
 
 /* ------------------------------------------------------------------ */
-/* Impression : noir sur blanc, police VGA, 80 colonnes a la largeur   */
-/* de la page, lignes coupees comme a l'ecran                          */
+/* Impression : noir sur blanc, police VGA, 78 colonnes a la largeur   */
+/* de la page, lignes coupees comme a l'ecran (a 77)                   */
 /* ------------------------------------------------------------------ */
 
 - (NSPrintOperation *)printOperationWithSettings:(NSDictionary *)settings
@@ -165,7 +165,7 @@ static NSString *decode(NSData *d, NSUInteger *off)
         NSForegroundColorAttributeName: [NSColor blackColor],
         NSParagraphStyleAttributeName: ps }];
     [printStore addLayoutManager:lm];
-    tc = [[NSTextContainer alloc] initWithSize:NSMakeSize(ED_COLS * cw, CGFLOAT_MAX)];
+    tc = [[NSTextContainer alloc] initWithSize:NSMakeSize(ED_WRAP * cw, CGFLOAT_MAX)];
     tc.lineFragmentPadding = 0;
     [lm addTextContainer:tc];
     pv = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, ED_COLS * cw, 100)

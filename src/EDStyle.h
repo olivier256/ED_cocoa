@@ -3,7 +3,12 @@
  */
 #import <Cocoa/Cocoa.h>
 
-#define ED_COLS     80                  /* largeur du texte, en caracteres */
+#define ED_SCREEN   80                  /* largeur de l'"ecran", cadre compris */
+#define ED_COLS     (ED_SCREEN - 2)     /* zone de texte : 78 colonnes */
+/* Largeur de coupure : une colonne de moins que la zone de texte, comme
+ * LAYW dans ED pour DOS. Aucune lettre en derniere colonne : elle reste
+ * au curseur apres une rangee pleine (ou a l'espace de fin). */
+#define ED_WRAP     (ED_COLS - 1)
 #define ED_ROWS     25                  /* hauteur de depart, en rangees */
 #define ED_MINROWS  4
 #define ED_FONT     @"PxPlus_IBM_VGA_8x16"
