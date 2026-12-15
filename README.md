@@ -9,7 +9,7 @@ cadre semi-graphique, barre d'état cyan en bas.
 
 | | |
 |---|---|
-| **D'ED** | Police PxPlus IBM VGA 8×16, couleurs d'EDIT (gris sur bleu, sélection bleu sur gris). Curseur souligné clignotant, comme le curseur matériel VGA. Cadre ┌─┐ avec le nom du fichier en négatif et barre de défilement DOS (↑ ░ ↓, cliquable : flèches, rail, curseur à faire glisser). « Écran » de 80 colonnes comme sous DOS : le cadre en prend 2, le texte 78. Les lignes sont coupées après le dernier espace, à l'affichage seulement, à 77 colonnes comme dans ED pour DOS : aucune lettre en dernière colonne, qui reste au curseur. Barre d'état : « ED cocoa », l'aide de la commande surlignée quand on parcourt les menus (comme EDIT), le nombre de mots ou le contenu de la sélection, et `ligne:colonne` à droite. Une seule fenêtre : ouvrir un fichier remplace le document en cours, et fermer la fenêtre quitte ED. |
+| **D'ED** | Police PxPlus IBM VGA 8×16, couleurs d'EDIT (gris sur bleu, sélection bleu sur gris). Curseur souligné clignotant, comme le curseur matériel VGA. Cadre ┌─┐ avec le nom du fichier en négatif et barre de défilement DOS (↑ ░ ↓, cliquable : flèches, rail, curseur à faire glisser). « Écran » de 80 colonnes comme sous DOS : le cadre en prend 2, le texte 78. Les lignes sont coupées après le dernier espace, à l'affichage seulement, à 77 colonnes comme dans ED pour DOS : aucune lettre en dernière colonne, qui reste au curseur. Barre d'état disposée comme celle d'EDIT : « Editeur MS-DOS » à gauche, ou l'aide de la commande surlignée quand on parcourt les menus ; trait en colonne 62, `ligne:colonne` en colonnes 70 à 78. Une seule fenêtre : ouvrir un fichier remplace le document en cours, et fermer la fenêtre quitte ED. |
 | **De macOS** | Les documents (NSDocument) avec **enregistrement automatique** : macOS écrit le fichier au fil de la frappe, garde les versions précédentes (Fichier ▸ Revenir à), rouvre les documents au lancement et ne pose plus la question « Enregistrer les modifications ? ». Le moteur de texte (NSTextView, TextKit 1 avec mise en page non contiguë pour les gros fichiers). Annulation sur autant de niveaux que voulu, presse-papiers, boîte Rechercher et remplacer (casse, mot entier), Renommer, Déplacer vers, impression. |
 
 Fichiers : **UTF-8 et fins de ligne LF uniquement**. À l'ouverture, une marque
@@ -79,6 +79,8 @@ fournie telle quelle, sans modification (voir `fonts/LISEZMOI.txt`).
 
 ## Historique
 
+- **2.3.0** — Barre d'état comme celle d'EDIT : « Editeur MS-DOS » à gauche,
+  trait et `ligne:colonne` aux mêmes colonnes ; plus de compteur de mots.
 - **2.2.0** — Largeur comme sous DOS : 80 colonnes en tout, cadre compris,
   soit 78 colonnes de texte, coupées à 77 (aucune lettre en dernière colonne).
 - **2.1.0** — Curseur d'EDIT : souligné de deux lignes de pixels, qui clignote

@@ -4,7 +4,10 @@
 #import "EDStatusBar.h"
 #import "EDPixels.h"
 
-#define RIGHT_CELLS 12                  /* " 00001:001 " plus le trait */
+/* Depuis le bord droit, en cases : sur 80 colonnes, trait en 62 et
+ * nombres en 70 a 78, comme dans EDIT */
+#define SEP_FROM_RIGHT 18
+#define POS_FROM_RIGHT 10
 
 static NSColor *rgb(int r, int g, int b)
 {
@@ -26,12 +29,6 @@ static NSColor *rgb(int r, int g, int b)
     self.needsDisplay = YES;
 }
 
-- (void)setInfo:(NSString *)s
-{
-    _info = [s copy];
-    self.needsDisplay = YES;
-}
-
 - (void)setPosition:(NSString *)p
 {
     _position = [p copy];
@@ -45,14 +42,15 @@ static NSColor *rgb(int r, int g, int b)
     CGFloat cw = self.cellW > 0 ? self.cellW : 8;
     CGFloat lh = ceil(f.ascender - f.descender);
     CGFloat y = floor((b.size.height - lh) / 2);
-    CGFloat div = b.size.width - RIGHT_CELLS * cw;
+    NSInteger ncols = (NSInteger)floor(b.size.width / cw + 0.01);
+    CGFloat sep = (ncols - SEP_FROM_RIGHT) * cw;    /* colonne du trait */
+    CGFloat pos = (ncols - POS_FROM_RIGHT) * cw;    /* debut des nombres */
     NSColor *cyan = rgb(0x00, 0xAA, 0xAA);
     NSColor *red  = rgb(0xAA, 0x00, 0x00);
     NSColor *white = rgb(0xFF, 0xFF, 0xFF);
     NSColor *black = rgb(0x00, 0x00, 0x00);
     NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
     NSDictionary *left, *right;
-    CGFloat iw = 0;
 
     ed_pixels();
 
@@ -62,28 +60,19 @@ static NSColor *rgb(int r, int g, int b)
     right = @{ NSFontAttributeName: f, NSForegroundColorAttributeName: black };
 
     [(self.warning ? red : cyan) setFill];
-    NSRectFill(NSMakeRect(0, 0, div, b.size.height));
+    NSRectFill(NSMakeRect(0, 0, sep, b.size.height));
     [cyan setFill];
-    NSRectFill(NSMakeRect(div, 0, b.size.width - div, b.size.height));
+    NSRectFill(NSMakeRect(sep, 0, b.size.width - sep, b.size.height));
 
-    /* Info au bout de la zone de gauche, le message dans ce qui reste */
-    if (self.info.length) {
-        iw = [self.info sizeWithAttributes:left].width;
-        [self.info drawAtPoint:NSMakePoint(div - cw - iw, y) withAttributes:left];
-        iw += 2 * cw;
-    }
     if (self.message)
-        [self.message drawInRect:NSMakeRect(cw, y, MAX(0, div - 2 * cw - iw), lh)
+        [self.message drawInRect:NSMakeRect(cw, y, MAX(0, sep - 2 * cw), lh)
                   withAttributes:left];
 
-    /* Trait vertical, comme le 0xB3 d'ED 5 */
-    [black setFill];
-    NSRectFill(NSMakeRect(floor(div + cw / 2), 0, MAX(1, floor(cw / 8)),
-                          b.size.height));
+    /* Trait vertical : le caractere 0xB3 de la police VGA */
+    [@"│" drawAtPoint:NSMakePoint(sep, y) withAttributes:right];
 
     if (self.position)
-        [self.position drawAtPoint:NSMakePoint(div + 2 * cw, y)
-                    withAttributes:right];
+        [self.position drawAtPoint:NSMakePoint(pos, y) withAttributes:right];
 }
 
 @end

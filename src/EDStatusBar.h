@@ -1,9 +1,10 @@
 /*
  * ED pour macOS : barre d'etat, en bas de la fenetre, comme dans ED 5.
- * A gauche : message (blanc sur cyan, ou blanc sur rouge si c'est un
- * avertissement) ; au bout de la meme zone : info (nombre de mots, ou
- * sélection). A droite, apres un trait : ligne et colonne du curseur
- * (noir sur cyan).
+ * Disposition d'EDIT de MS-DOS, sur 80 colonnes : message en blanc a
+ * partir de la colonne 1 (blanc sur rouge si c'est un avertissement),
+ * trait vertical noir en colonne 62, ligne:colonne du curseur en noir
+ * dans les colonnes 70 a 78. Les colonnes se comptent depuis la droite :
+ * la disposition tient a toute largeur.
  */
 #import <Cocoa/Cocoa.h>
 
@@ -13,7 +14,6 @@
 @property (nonatomic) CGFloat cellW;            /* largeur d'un caractere */
 @property (nonatomic, copy) NSString *message;
 @property (nonatomic) BOOL warning;
-@property (nonatomic, copy) NSString *info;
 @property (nonatomic, copy) NSString *position;
 
 @end

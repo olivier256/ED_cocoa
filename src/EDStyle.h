@@ -12,7 +12,7 @@
 #define ED_ROWS     25                  /* hauteur de depart, en rangees */
 #define ED_MINROWS  4
 #define ED_FONT     @"PxPlus_IBM_VGA_8x16"
-#define ED_NAME     @"ED cocoa"         /* a gauche de la barre d'etat */
+#define ED_NAME     @"Editeur MS-DOS"   /* a gauche de la barre d'etat, comme EDIT */
 
 static inline NSColor *ed_rgb(int r, int g, int b)
 {

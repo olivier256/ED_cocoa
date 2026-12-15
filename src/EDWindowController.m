@@ -19,7 +19,6 @@
 #define ED_SIZEKEY     @"EDTaille"      /* preferences : 0 normale, 1 double */
 #define ED_FRAMEKEY    @"EDFenetre"     /* position de la fenetre */
 #define ED_MSG_SECS    4.0              /* duree d'un message d'information */
-#define ED_COUNT_DELAY 0.15             /* compte des mots apres la frappe */
 
 static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entiers */
 #define ED_NSIZES ((int)(sizeof ed_sizes / sizeof ed_sizes[0]))
@@ -189,7 +188,6 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     int              sizeIdx;
 
     NSUInteger       cacheLoc, cacheLine;   /* ligne connue d'une position */
-    NSString        *countInfo;         /* "1 203 mots" ou la selection */
     BOOL             menuHelp;          /* la barre montre l'aide d'un menu */
 }
 
@@ -325,7 +323,6 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     cacheLine = 1;
     text.selectedRange = NSMakeRange(0, 0);
     [win makeFirstResponder:text];
-    [self updateCount];
     [self updatePosition];
     if (((EDDocument *)d).loadNote)
         [self flash:((EDDocument *)d).loadNote warning:NO];
@@ -484,7 +481,6 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     menuHelp = NO;
     status.warning = NO;
     status.message = ED_NAME;
-    status.info = countInfo;
 }
 
 /* Message temporaire ; un avertissement reste jusqu'a la frappe suivante */
@@ -496,7 +492,6 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     menuHelp = NO;
     status.warning = w;
     status.message = m;
-    status.info = countInfo;
     if (!w)
         [self performSelector:@selector(restoreMessage) withObject:nil
                    afterDelay:ED_MSG_SECS];
@@ -514,44 +509,7 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
                                                object:nil];
     menuHelp = YES;
     status.warning = NO;
-    status.info = nil;
     status.message = h;
-}
-
-/*
- * Mots du texte, ou, s'il y a une selection, ce qu'elle contient. Calcule
- * un instant apres la derniere frappe : sur un gros fichier, on ne relit
- * pas tout le texte a chaque touche.
- */
-- (void)scheduleCount
-{
-    [NSObject cancelPreviousPerformRequestsWithTarget:self
-                                             selector:@selector(updateCount)
-                                               object:nil];
-    [self performSelector:@selector(updateCount) withObject:nil
-               afterDelay:ED_COUNT_DELAY];
-}
-
-- (void)updateCount
-{
-    NSString *s = self.store.string;
-    NSRange sel = text.selectedRange;
-    NSUInteger w, c, l;
-
-    if (!s) return;
-    if (sel.length == 0 || NSMaxRange(sel) > s.length) {
-        ed_count(s, NSMakeRange(0, s.length), &w, NULL, NULL);
-        countInfo = [NSString stringWithFormat:@"%@ mot%@", ed_num(w), w > 1 ? @"s" : @""];
-    } else {
-        ed_count(s, sel, &w, &c, &l);
-        if (l > 0 && [s characterAtIndex:NSMaxRange(sel) - 1] == '\n')
-            l--;                        /* selection de lignes entieres */
-        l++;
-        countInfo = [NSString stringWithFormat:@"Sélection : %@ ligne%@, %@ mot%@, %@ car.",
-                     ed_num(l), l > 1 ? @"s" : @"",
-                     ed_num(w), w > 1 ? @"s" : @"", ed_num(c)];
-    }
-    if (!menuHelp) status.info = countInfo;
 }
 
 /* Ligne et colonne du curseur, a partir de la derniere position connue */
@@ -606,7 +564,6 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
                           effectiveRange:NULL] isEqual:font])
         dispatch_async(dispatch_get_main_queue(), ^{
             [self applyAttributes];
-            [self updateCount];
             [self updatePosition];
         });
 }
@@ -615,13 +572,11 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
 {
     if (status.warning) [self restoreMessage];
     [self updatePosition];
-    [self scheduleCount];
 }
 
 - (void)textViewDidChangeSelection:(NSNotification *)n
 {
     [self updatePosition];
-    [self scheduleCount];
 }
 
 /* ------------------------------------------------------------------ */
