@@ -1,0 +1,11 @@
+PxPlus_IBM_VGA_8x16.ttf
+=======================
+
+Police tirée de "The Ultimate Oldschool PC Font Pack", par VileR
+https://int10h.org/oldschool-pc-fonts/
+
+(c) VileR. Licence Creative Commons Attribution - Partage dans les mêmes
+conditions 4.0 International (CC BY-SA 4.0) :
+https://creativecommons.org/licenses/by-sa/4.0/
+
+ED inclut ce fichier sans modification.

@@ -1,0 +1,29 @@
+/*
+ * ED pour macOS : constantes d'allure, partagees par les fichiers.
+ */
+#import <Cocoa/Cocoa.h>
+
+#define ED_COLS     80                  /* largeur du texte, en caracteres */
+#define ED_ROWS     25                  /* hauteur de depart, en rangees */
+#define ED_MINROWS  4
+#define ED_FONT     @"PxPlus_IBM_VGA_8x16"
+#define ED_NAME     @"ED cocoa"         /* a gauche de la barre d'etat */
+
+static inline NSColor *ed_rgb(int r, int g, int b)
+{
+    return [NSColor colorWithSRGBRed:r / 255.0 green:g / 255.0
+                                blue:b / 255.0 alpha:1.0];
+}
+
+#define C_BLUE  ed_rgb(0x00, 0x00, 0xAA)
+#define C_GRAY  ed_rgb(0xAA, 0xAA, 0xAA)
+#define C_WHITE ed_rgb(0xFF, 0xFF, 0xFF)
+
+/* Police VGA de cette taille ; police a chasse fixe du systeme a defaut */
+static inline NSFont *ed_font(CGFloat size)
+{
+    NSFont *f = [NSFont fontWithName:ED_FONT size:size];
+
+    return f ? f : [NSFont monospacedSystemFontOfSize:size * 0.75
+                                               weight:NSFontWeightRegular];
+}
