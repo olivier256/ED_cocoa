@@ -24,16 +24,153 @@
 static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entiers */
 #define ED_NSIZES ((int)(sizeof ed_sizes / sizeof ed_sizes[0]))
 
-/* Vue de texte dessinee au pixel pres, sans lissage */
+/*
+ * Vue de texte dessinee au pixel pres, sans lissage, avec le curseur
+ * d'EDIT : un souligne de deux lignes de pixels (lignes 13 et 14 de la
+ * case de 16), de la couleur du texte, qui clignote comme le curseur
+ * materiel VGA (bascule tous les 16 balayages a 70 Hz). Le trait vertical
+ * de macOS est masque. Le curseur se cache quand il y a une selection ou
+ * que la fenetre n'est pas au premier plan.
+ */
+#define BLINK_SECS (16.0 / 70.0)
+#define CUR_TOP    13                   /* lignes de pixels, sur 16 */
+#define CUR_LINES  2
+
 @interface EDTextView : NSTextView
+@property (nonatomic) CGFloat cellW;
 @end
 
-@implementation EDTextView
+@implementation EDTextView {
+    NSTimer *blink;
+    BOOL     blinkOn;
+    NSRect   lastCursor;
+}
+
+/* Pas de trait vertical de macOS */
+- (BOOL)shouldDrawInsertionPoint
+{
+    return NO;
+}
+
+- (void)drawInsertionPointInRect:(NSRect)r color:(NSColor *)c turnedOn:(BOOL)on
+{
+}
+
+/* Case du caractere sous le curseur, dans les coordonnees de la vue */
+- (NSRect)cursorCell
+{
+    NSLayoutManager *lm = self.layoutManager;
+    NSTextContainer *tc = self.textContainer;
+    NSString *s = self.string;
+    NSUInteger loc = self.selectedRange.location, len = s.length, gi;
+    NSRect lf, r;
+    NSPoint o = self.textContainerOrigin;
+    CGFloat cw = self.cellW > 0 ? self.cellW : 8;
+
+    if (!lm || !tc) return NSZeroRect;
+    if (loc < len) {
+        gi = [lm glyphIndexForCharacterAtIndex:loc];
+        lf = [lm lineFragmentRectForGlyphAtIndex:gi effectiveRange:NULL];
+        r = NSMakeRect(lf.origin.x + [lm locationForGlyphAtIndex:gi].x,
+                       lf.origin.y, cw, lf.size.height);
+    } else if (len == 0 || [s characterAtIndex:len - 1] == '\n') {
+        [lm ensureLayoutForCharacterRange:NSMakeRange(len, 0)];
+        lf = lm.extraLineFragmentRect;
+        if (NSIsEmptyRect(lf)) {
+            CGFloat h = ceil([lm defaultLineHeightForFont:self.font]);
+            lf = NSMakeRect(0, len ? [lm usedRectForTextContainer:tc].size.height : 0, cw, h);
+        }
+        r = NSMakeRect(lf.origin.x, lf.origin.y, cw, lf.size.height);
+    } else {
+        gi = [lm glyphIndexForCharacterAtIndex:len - 1];
+        lf = [lm lineFragmentRectForGlyphAtIndex:gi effectiveRange:NULL];
+        r = NSMakeRect(lf.origin.x + [lm locationForGlyphAtIndex:gi].x + cw,
+                       lf.origin.y, cw, lf.size.height);
+    }
+    return NSOffsetRect(r, o.x, o.y);
+}
+
+/* Le souligne, dans la case (vue retournee : y vers le bas) */
+- (NSRect)cursorRect
+{
+    NSRect c = [self cursorCell];
+    CGFloat px = c.size.height / 16;    /* un pixel VGA */
+
+    return NSMakeRect(c.origin.x, c.origin.y + CUR_TOP * px, c.size.width, CUR_LINES * px);
+}
+
+- (BOOL)cursorVisible
+{
+    return blinkOn && self.selectedRange.length == 0 &&
+           self.window.isKeyWindow && self.window.firstResponder == self;
+}
+
+- (void)refreshCursor
+{
+    NSRect r = [self cursorRect];
+
+    if (!NSEqualRects(r, lastCursor))
+        [self setNeedsDisplayInRect:lastCursor avoidAdditionalLayout:YES];
+    [self setNeedsDisplayInRect:r avoidAdditionalLayout:YES];
+    lastCursor = r;
+}
+
+- (void)viewDidMoveToWindow
+{
+    __weak EDTextView *me = self;
+
+    [super viewDidMoveToWindow];
+    [blink invalidate];
+    blink = nil;
+    if (!self.window) return;
+    blinkOn = YES;
+    blink = [NSTimer timerWithTimeInterval:BLINK_SECS repeats:YES block:^(NSTimer *t) {
+        EDTextView *v = me;
+        if (!v) { [t invalidate]; return; }
+        v->blinkOn = !v->blinkOn;
+        [v refreshCursor];
+    }];
+    [[NSRunLoop currentRunLoop] addTimer:blink forMode:NSRunLoopCommonModes];
+}
+
+- (void)setSelectedRanges:(NSArray<NSValue *> *)ranges affinity:(NSSelectionAffinity)a
+           stillSelecting:(BOOL)still
+{
+    [super setSelectedRanges:ranges affinity:a stillSelecting:still];
+    [self refreshCursor];
+}
+
+- (void)didChangeText
+{
+    [super didChangeText];
+    [self refreshCursor];
+}
+
+- (BOOL)becomeFirstResponder
+{
+    BOOL ok = [super becomeFirstResponder];
+    [self refreshCursor];
+    return ok;
+}
+
+- (BOOL)resignFirstResponder
+{
+    BOOL ok = [super resignFirstResponder];
+    [self refreshCursor];
+    return ok;
+}
 
 - (void)drawRect:(NSRect)r
 {
+    NSRect c;
+
     ed_pixels();
     [super drawRect:r];
+    if (![self cursorVisible]) return;
+    c = [self cursorRect];
+    if (!NSIntersectsRect(c, r)) return;
+    [self.textColor ?: C_GRAY setFill];
+    NSRectFill(c);
 }
 
 @end
@@ -116,7 +253,7 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     text.drawsBackground = YES;
     text.backgroundColor = C_BLUE;
     text.textColor = C_GRAY;
-    text.insertionPointColor = C_WHITE;
+    text.insertionPointColor = [NSColor clearColor];   /* curseur d'EDIT dessine a part */
     text.selectedTextAttributes = @{
         NSBackgroundColorAttributeName: C_GRAY,         /* bleu sur gris */
         NSForegroundColorAttributeName: C_BLUE };
@@ -283,6 +420,7 @@ static const CGFloat ed_sizes[] = { 16, 32 };       /* x1, x2 : pixels VGA entie
     if (self.document) [self applyAttributes];
 
     text.textContainerInset = NSZeroSize;   /* le texte touche le cadre, comme sous DOS */
+    text.cellW = cellW;
     container.size = NSMakeSize(ED_COLS * cellW, CGFLOAT_MAX);
     vw = ED_COLS * cellW;
     text.minSize = NSMakeSize(vw, 0);
